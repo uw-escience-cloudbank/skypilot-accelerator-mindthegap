@@ -73,7 +73,7 @@ Generally start with T4 because it's cheap! And move your way up to L40S and H10
 |---|---|---|---|
 | **T4 or L40S on-demand** (any `G` `.xlarge`) | **10** | 2 | 2 |
 | **T4 or L40S spot** | **4** | 2 | 2 |
-| **H100 on-demand** (`p5.4xlarge`) | **0** ← hole | **4** | **4** |
+| **H100 on-demand** (`p5.4xlarge`) | **1** | **4** | **4** |
 | **H100 spot** | **1** | **1** | **1** |
 
 Single-GPU Instance Comparison
