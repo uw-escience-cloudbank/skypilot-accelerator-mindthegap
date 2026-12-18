@@ -13,17 +13,10 @@ if [ -z "$SKYPILOT_NUM_NODES" ]; then
     set +a
   fi
 
-  # Tasks build "https://user:pass@$SKYPILOT_API_ENDPOINT", so strip any scheme
-  # in case .env stores the endpoint as a full URL instead of a bare host.
-  SKYPILOT_API_ENDPOINT="${SKYPILOT_API_ENDPOINT#http://}"
-  SKYPILOT_API_ENDPOINT="${SKYPILOT_API_ENDPOINT#https://}"
-  export SKYPILOT_API_ENDPOINT
-
   # SkyPilot resolves the project config (.sky.yaml, e.g. active_workspace) by
   # checking for it relative to the current working directory, not the repo
-  # root. Pin it explicitly so workspace settings (like the escience workspace's
-  # enabled clouds) still apply when running `sky` from a subdirectory such as
-  # examples/vector_database.
+  # root. Pin it explicitly so workspace settings (like active_workspace) still
+  # apply when running `sky` from a subdirectory such as recipes/.
   if [ -f "$PIXI_PROJECT_ROOT/.sky.yaml" ]; then
     export SKYPILOT_PROJECT_CONFIG="$PIXI_PROJECT_ROOT/.sky.yaml"
   fi

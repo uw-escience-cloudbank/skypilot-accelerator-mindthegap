@@ -15,26 +15,63 @@ cd skypilot-accelerator-mindthegap
 pixi install
 ```
 
-Create a `.env` file with the following content:
+### Sign in with GitHub
+
+The server uses **GitHub sign-in**; there are no usernames or passwords. Your
+GitHub account must be in the `accelerator-mindthegap` team of the
+[uw-escience-cloudbank](https://github.com/uw-escience-cloudbank) organization.
+If you got an email invitation to the organization, accept it first.
+
+Note that `pixi run` ensures commands and scripts are run in the correct python
+virtual environment. You can see these commands or "tasks" with `pixi task list`.
 
 ```
-SKYPILOT_API_ENDPOINT=https://change_me.cloudapp.azure.com
-SKYPILOT_API_USER=your_email
-SKYPILOT_API_PASSWORD=your_password
+pixi run login
+```
+
+This opens a browser. Approve the GitHub prompt the first time. The browser then
+shows a token page. If the terminal doesn't finish by itself (browsers often stop
+the page from handing the token to the terminal), **don't paste the token at the
+prompt**: on macOS it is longer than the terminal's line limit, so Enter does
+nothing. Instead press ctrl+c twice, copy the token from the page, and run:
+
+```
+pixi run login-paste
+```
+
+(On Linux, run `wl-paste | pixi run sky api login -e https://cloudbank-skypilot.westus2.cloudapp.azure.com --no-browser`,
+or use `xclip -o -selection clipboard` in place of `wl-paste`.)
+
+Sessions last about a day. Re-run `pixi run login` when one expires.
+
+### Confirm connection with skypilot API server
+
+```
+pixi run whoami   # the "User:" line should show your GitHub login
+pixi run check    # AWS should be enabled
+```
+
+Your jobs run in the workspace `uw-escience-cloudbank--accelerator-mindthegap`
+(set in `.sky.yaml`), on CloudBank's AWS account. You don't need AWS credentials
+of your own. Launches are limited to the regions in the table below.
+
+### Hugging Face settings (optional)
+
+To save outputs, create a `.env` file (it is gitignored) with:
+
+```
 HF_TOKEN=hf_xxxxxxxxxxxx
 HF_BUCKET=hf://buckets/your_user/your_bucket
 ```
 
 Note the hugging face token is for syncing outputs to a hugging face bucket. You can create a free account at [huggingface.co](https://huggingface.co/) and generate a token in your account settings.
 
-### Confirm connection with skypilot API server
+### Tearing things down
 
-Note that `pixi run` ensures commands and scripts are run in the correct python virtual environment. You can see these commands or "tasks" in `pixi.toml`:
-
-```
-pixi run login
-pixi run check
-```
+Use `sky down <cluster>` to remove a cluster (and `sky jobs cancel <id>` for a
+managed job). `sky stop` and `sky autostop` are disabled on this server. Keep an
+`autostop` block with `down: true` in your task YAML: for `sky launch`, the
+server rejects anything longer than 15 idle minutes.
 
 #### Run a simple test job
 Here `--` separates the skypilot arguments from the command to run on the cloud VM. The `echo hello` command will be run on a cloud VM:
@@ -58,7 +95,7 @@ pixi run local-workflow
 Then run it on the cloud with skypilot:
 
 ```
-pixi run sky jobs launch recipes/example.yaml --env-file .envs
+pixi run sky jobs launch recipes/example.yaml --env-file .env
 ```
 
 ## Available GPU resources:

@@ -13,7 +13,8 @@ version = "0.1.0"
 # crashes at exit. Splitting also means the VM never installs skypilot.
 
 [dependencies]
-skypilot = ">=0.13.0,<0.14"
+# Match the API server (0.14.3): the client/server must stay on the same minor version.
+skypilot = ">=0.14.3,<0.15"
 
 [feature.runtime.dependencies]
 icechunk = ">=2.1.2,<3"
@@ -32,6 +33,7 @@ huggingface_hub = ">=1.16.1,<2"
 # This table belongs to the *default* feature, so it must be repeated for runtime
 # below -- no-default-feature = true means runtime inherits nothing from default.
 [activation]
+env = { SKYPILOT_API_SERVER = "https://cloudbank-skypilot.westus2.cloudapp.azure.com" }
 scripts = ["load-env.sh"]
 
 [feature.runtime.activation]
@@ -44,8 +46,14 @@ runtime = { features = ["runtime"], no-default-feature = true }
 
 # Launch tasks -- run locally in the default (skypilot) env.
 [tasks]
-login='sky api login -e "https://$SKYPILOT_API_USER:$SKYPILOT_API_PASSWORD@$SKYPILOT_API_ENDPOINT"'
-check='sky check -w accelerator-2026-mindthegap'
+# Sign in with GitHub (opens a browser). Sessions last ~24h; re-run when one expires.
+login={ cmd='sky api login -e "$SKYPILOT_API_SERVER"', description='Sign in to the CloudBank SkyPilot server with GitHub (opens a browser).' }
+# Fallback when the browser can't hand the token back to the terminal: copy the
+# token from the browser's token page, then run this (macOS; Linux: swap pbpaste
+# for `wl-paste` or `xclip -o -selection clipboard`).
+login-paste={ cmd='pbpaste | sky api login -e "$SKYPILOT_API_SERVER" --no-browser', description='Finish a GitHub sign-in by pasting the token from the browser (macOS).' }
+whoami={ cmd='sky api info', description='Show the server, your GitHub login and your workspace.' }
+check={ cmd='sky check aws', description='Confirm AWS is enabled in your workspace.' }
 test='sky jobs launch -n demo-test --cpus 1+ -- echo hello'
 test-T4='sky jobs launch -n testT4 --infra aws --gpus T4:1 -- nvidia-smi'
 test-A10='sky jobs launch -n testA10 --infra aws --gpus A10G:1 -- nvidia-smi'

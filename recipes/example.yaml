@@ -18,9 +18,10 @@ resources:
   #gpus: H100:1
   # fraction of the cost, but disable this for long-running jobs
   use_spot: true
-  # Be a good citizen and make sure to tear down everything
+  # Be a good citizen and make sure to tear down everything.
+  # (The server rejects `sky launch` with more than 15 idle minutes here.)
   autostop:
-    idle_minutes: 30
+    idle_minutes: 15
     down: true
 
 envs:
